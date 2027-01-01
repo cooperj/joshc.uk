@@ -1,4 +1,3 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { Icon } from "@iconify-icon/react";
 
@@ -9,7 +8,7 @@ type Props = {
 type RepoStats = {
   name: string;
   full_name: string;
-  description: string;
+  description: string | null;
   html_url: string;
   fork: boolean;
   created_at: Date;
@@ -55,16 +54,18 @@ export const TopGithubRepos = ({ username }: Props) => {
       // Otherwise - we are getting the new stuff
       else {
         try {
-          const response = await axios.get<RepoStats[]>(
+          const response = await fetch(
             `https://api.github.com/users/${username}/repos`,
           );
 
-          if (response.status !== 200) {
-            setHasErrored(true);
+          if (!response.ok) {
+            throw new Error(`GitHub API returned ${response.status}`);
           }
 
+          const data: RepoStats[] = await response.json();
+
           // Filter out archived repos with 0 stars
-          let filteredRepos = response.data.filter(
+          let filteredRepos = data.filter(
             (repo: RepoStats) =>
               !(repo.archived && repo.stargazers_count === 0),
           );
@@ -164,7 +165,7 @@ export const TopGithubRepos = ({ username }: Props) => {
       </div>
       <span className="flex-1 no-underline">
         {
-          repo.description.replace(/[^\p{L}\p{N}\p{P}\p{Z}^$\n]/gu, "") // remove emojis
+          repo.description?.replace(/[^\p{L}\p{N}\p{P}\p{Z}^$\n]/gu, "") // remove emojis
         }
       </span>
 
