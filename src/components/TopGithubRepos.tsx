@@ -164,8 +164,10 @@ export const TopGithubRepos = ({ username }: Props) => {
         )}
       </div>
       <span className="flex-1 no-underline">
-        {
-          repo.description?.replace(/[^\p{L}\p{N}\p{P}\p{Z}^$\n]/gu, "") // remove emojis
+        {repo.description?.replace(
+          /[^\p{L}\p{N}\p{P}\p{Z}^$\n]/gu,
+          "",
+        ) // remove emojis
         }
       </span>
 
